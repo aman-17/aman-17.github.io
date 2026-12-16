@@ -1,0 +1,138 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Deriving Softmax from Maximum Entropy | Aman Rangapur</title>
+    <link rel="stylesheet" href="../stylesheets/styles.css">
+    <link rel="stylesheet" href="../stylesheets/pygment_trac.css">
+    <meta name="viewport" content="width=device-width">
+    <script>
+      window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+    </script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+  </head>
+  <body>
+    <div class="wrapper">
+      <header>
+        <h6>Aman Rangapur</h6>
+        <hr>
+        <p><a href="index.html">&larr; All blogs</a> &nbsp;|&nbsp; <a href="../index.html">Home</a></p>
+      </header>
+      <section>
+        <h1>Deriving Softmax from Maximum Entropy</h1>
+        <p><i>December 2024</i></p>
+
+        <h2>The setup</h2>
+        <p>
+          Imagine you have scores \(x_1, x_2, \dots, x_n\), like the logits from a neural network.
+          You want to pick an index (or make a decision), but instead of taking the max directly (argmax),
+          you want to assign a probability to each option.
+        </p>
+        <p>So the goal is to find a probability distribution \(p = [p_1, p_2, \dots, p_n]\) over the scores such that it is:</p>
+        <ul>
+          <li><b>Biased towards high scores</b>,</li>
+          <li><b>Normalized</b> (sums to 1),</li>
+          <li><b>Still smooth</b>, not just a hard argmax.</li>
+        </ul>
+
+        <h2>The objective</h2>
+        <p>We maximize the expected score, but encourage randomness through entropy:</p>
+        \[
+          \max_{p} \; \sum_{i=1}^{n} p_i x_i + \tau H(p)
+          \quad \text{subject to} \quad \sum_i p_i = 1, \;\; p_i \ge 0
+        \]
+        <p>where</p>
+        \[
+          H(p) = -\sum_i p_i \log p_i
+        \]
+        <p>
+          is the entropy of the distribution, and \(\tau > 0\) is the temperature.
+          A higher \(\tau\) gives a more random distribution.
+        </p>
+
+        <h2>Step 1: The Lagrangian</h2>
+        <p>
+          This is a constrained optimization problem, so we can't just set the gradient of the objective to zero.
+          Lagrange multipliers turn it into an unconstrained one.
+        </p>
+        <p>First, name the two pieces. The objective we want to maximize is</p>
+        \[
+          f(p) = \sum_i p_i x_i + \tau H(p)
+        \]
+        <p>and the normalization constraint, rewritten so that it equals zero, is</p>
+        \[
+          g(p) = 1 - \sum_i p_i = 0
+        \]
+        <p>
+          We set the \(p_i \ge 0\) constraint aside for now. It turns out the solution satisfies it automatically.
+        </p>
+        <p>The Lagrangian is the objective plus a multiplier \(\lambda\) times the constraint:</p>
+        \[
+          \mathcal{L}(p, \lambda) = f(p) + \lambda \, g(p)
+        \]
+        <p>Plug in \(f\) and \(g\):</p>
+        \[
+          \mathcal{L}(p, \lambda) = \sum_i p_i x_i + \tau H(p) + \lambda\Big(1 - \sum_i p_i\Big)
+        \]
+        <p>Expand the entropy, \(H(p) = -\sum_i p_i \log p_i\):</p>
+        \[
+          \mathcal{L}(p, \lambda) = \sum_i p_i x_i + \tau\Big(-\sum_i p_i \log p_i\Big) + \lambda\Big(1 - \sum_i p_i\Big)
+        \]
+        <p>Pull the minus sign out of the entropy term:</p>
+        \[
+          \mathcal{L}(p, \lambda) = \sum_i p_i x_i - \tau \sum_i p_i \log p_i + \lambda\Big(1 - \sum_i p_i\Big)
+        \]
+        <p>
+          At the optimum, the derivative of \(\mathcal{L}\) with respect to every \(p_i\) is zero,
+          and the derivative with respect to \(\lambda\) just gives back the constraint \(\sum_i p_i = 1\).
+          We use the first condition in Step 2 and the second in Step 3.
+        </p>
+
+        <h2>Step 2: Take the derivative with respect to each \(p_i\)</h2>
+        \[
+          \frac{\partial \mathcal{L}}{\partial p_i} = x_i - \tau(1 + \log p_i) - \lambda
+        \]
+        <p>Set the derivative to zero:</p>
+        \[
+          x_i - \tau(1 + \log p_i) - \lambda = 0
+          \;\;\Longrightarrow\;\;
+          \log p_i = \frac{x_i - \lambda - \tau}{\tau}
+          \;\;\Longrightarrow\;\;
+          p_i = \exp\!\left(\frac{x_i - \lambda - \tau}{\tau}\right)
+        \]
+        <p>Combine the constants into \(Z = \exp\!\left(\frac{\lambda + \tau}{\tau}\right)\). Then:</p>
+        \[
+          p_i = \frac{1}{Z} \exp\!\left(\frac{x_i}{\tau}\right)
+        \]
+
+        <h2>Step 3: Enforce the normalization constraint</h2>
+        <p>We still haven't figured out what \(Z\) actually is. Use \(\sum_i p_i = 1\):</p>
+        \[
+          \sum_i \frac{1}{Z} \exp\!\left(\frac{x_i}{\tau}\right) = 1
+          \;\;\Longrightarrow\;\;
+          Z = \sum_j \exp\!\left(\frac{x_j}{\tau}\right)
+        \]
+        <p>Substitute \(Z\) back into \(p_i\):</p>
+        \[
+          p_i = \frac{\exp(x_i / \tau)}{\sum_j \exp(x_j / \tau)}
+        \]
+
+        <h2>Result: softmax with temperature</h2>
+        \[
+          \operatorname{softmax}(x_i) = \frac{\exp(x_i / \tau)}{\sum_j \exp(x_j / \tau)}
+        \]
+        <p>
+          Since every \(p_i\) is an exponential, it is automatically positive, so the \(p_i \ge 0\) constraint never binds.
+          As \(\tau \to 0\) the distribution collapses to argmax; as \(\tau \to \infty\) it becomes uniform.
+        </p>
+
+        <h2>Notes</h2>
+        <ol>
+          <li>In reinforcement learning, sampling actions this way is called <b>Boltzmann exploration</b>.</li>
+          <li>In energy-based models, \(Z\) is the <b>partition function</b>.</li>
+        </ol>
+      </section>
+    </div>
+    <script src="../javascripts/scale.fix.js"></script>
+  </body>
+</html>
