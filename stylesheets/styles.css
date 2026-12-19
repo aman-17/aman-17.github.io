@@ -320,3 +320,177 @@ section hr {
 .about {
   margin-bottom:10px;
 }
+
+.years {
+  float:right;
+  color:#999;
+}
+
+html {
+  scroll-behavior:smooth;
+}
+
+.topnav {
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:rgba(255,255,255,0.92);
+  -webkit-backdrop-filter:blur(4px);
+  backdrop-filter:blur(4px);
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 16px;
+  padding:12px 0;
+  margin-bottom:28px;
+  border-bottom:1px solid #e5e5e5;
+}
+
+.topnav a {
+  color:#888;
+  font-size:14px;
+  transition:color 0.15s;
+}
+
+.topnav a:hover {
+  text-decoration:none;
+}
+
+.topnav a.active {
+  color:#222;
+  font-weight:500;
+}
+
+section h1[id] {
+  scroll-margin-top:60px;
+}
+
+/* ---------- single-column layout (home page) ---------- */
+body.single {
+  background:#f9fafb;
+  font-size:16px;
+  color:#374151;
+  padding:0;
+}
+
+body.single .wrapper {
+  width:auto;
+  max-width:880px;
+  margin:0 auto;
+  padding:32px 24px;
+}
+
+body.single section {
+  float:none;
+  width:auto;
+  border:0;
+  padding:0 0 40px;
+  margin:0;
+}
+
+body.single .topnav {
+  background:rgba(249,250,251,0.92);
+  margin:0 -24px 20px;
+  padding:14px 24px;
+}
+
+body.single .topnav a {
+  font-size:16px;
+  color:#6b7280;
+}
+
+body.single .topnav a.active {
+  color:#111827;
+}
+
+@media (hover: hover) {
+  body.single .topnav a:hover {
+    color:#111827;
+  }
+}
+
+body.single h1 {
+  font-size:24px;
+  line-height:1.2;
+  color:#111827;
+}
+
+body.single hr {
+  margin:32px 0;
+}
+
+.intro {
+  display:flex;
+  gap:28px;
+  align-items:center;
+  margin-bottom:20px;
+  scroll-margin-top:80px;
+}
+
+.intro-photo {
+  width:160px;
+  height:172px;
+  object-fit:cover;
+  object-position:center 15%;
+  border-radius:14px;
+  flex-shrink:0;
+}
+
+.intro-text {
+  flex:1;
+  min-width:0;
+}
+
+.intro-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+}
+
+body.single .intro-name {
+  font-size:34px;
+  font-weight:700;
+  letter-spacing:-0.5px;
+  margin:0 0 6px;
+}
+
+.intro-sub {
+  color:#6b7280;
+  font-size:17px;
+  margin:0;
+}
+
+.intro-links {
+  display:flex;
+  gap:14px;
+  padding-top:4px;
+}
+
+.intro-links a {
+  color:#6b7280;
+  display:inline-flex;
+}
+
+.intro-links a:hover {
+  color:#111827;
+}
+
+.intro-links svg {
+  width:22px;
+  height:22px;
+}
+
+@media screen and (max-width: 600px) {
+  .intro {
+    flex-direction:column;
+    gap:16px;
+  }
+
+  .intro-head {
+    flex-direction:column;
+  }
+}
+
+.intro-text .about {
+  margin-top:10px;
+}
